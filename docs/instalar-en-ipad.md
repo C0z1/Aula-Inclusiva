@@ -46,7 +46,9 @@ Hay dos caminos. El **A** no necesita Mac.
 
 ### Qué probar en el iPad
 - Terminar una rutina completa hasta la celebración y **volver al inicio**, varias veces seguidas.
-- Abrir los ajustes (mantener presionado el ⚙️ 2 s y responder la multiplicación).
-- Elegir mascota, tomar una foto y grabar una voz para un paso.
+- Abrir los ajustes (mantener presionado el ⚙️ 2 s y responder la multiplicación): el 0 debe verse sin desplazarse.
+- Tocar «¡Hecho!» dos veces muy rápido: solo debe avanzar un paso.
+- Elegir mascota, tomar una foto y grabar una voz para un paso: la grabación debe seguir al pasar a «Detener»,
+  guardarse al terminar y oírse completa en la guía.
 - Si la app se cierra: **Configuración → Privacidad y seguridad → Análisis y mejoras → Datos de análisis**,
   busca `Me Cuido` (o `AppModule`) y comparte ese archivo con el equipo.
