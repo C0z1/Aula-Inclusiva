@@ -72,8 +72,17 @@ final class MediaStore {
         try ensureDirectory()
         let destination = url(for: kind, stepID: stepID)
         if FileManager.default.fileExists(atPath: destination.path) {
-            // Si el reemplazo falla, se conserva la grabación anterior.
-            _ = try FileManager.default.replaceItemAt(destination, withItemAt: source)
+            // Se aparta la anterior: si la nueva no se puede mover, se restaura.
+            let previous = destination.appendingPathExtension("anterior")
+            try? FileManager.default.removeItem(at: previous)
+            try FileManager.default.moveItem(at: destination, to: previous)
+            do {
+                try FileManager.default.moveItem(at: source, to: destination)
+            } catch {
+                try? FileManager.default.moveItem(at: previous, to: destination)
+                throw error
+            }
+            try? FileManager.default.removeItem(at: previous)
         } else {
             try FileManager.default.moveItem(at: source, to: destination)
         }
