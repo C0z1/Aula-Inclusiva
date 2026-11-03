@@ -33,8 +33,8 @@ let package = Package(
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             capabilities: [
-                .camera(purposeString: "Para tomar fotos de los objetos reales del niño (su mochila, su cama) y usarlas como pictogramas. Las fotos se quedan en este iPad."),
-                .microphone(purposeString: "Para grabar la voz de un familiar o maestra leyendo cada paso. Las grabaciones se quedan en este iPad.")
+                .camera(purposeString: "Para tomar fotos de los objetos reales del niño (su mochila, su cama) y usarlas como pictogramas. Se guardan en este iPad y en sus respaldos; la app no las envía a ningún servidor."),
+                .microphone(purposeString: "Para grabar la voz de un familiar o maestra leyendo cada paso. Se guardan en este iPad y en sus respaldos; la app no las envía a ningún servidor.")
             ]
         )
     ],

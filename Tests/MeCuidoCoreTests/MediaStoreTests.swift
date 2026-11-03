@@ -46,6 +46,14 @@ final class MediaStoreTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: media.url(for: .voice, stepID: "cama.2")), Data("nueva".utf8))
     }
 
+    func testAdoptKeepsPreviousWhenSourceIsMissing() throws {
+        try media.save(Data("vieja".utf8), as: .voice, stepID: "cama.2")
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent("no-existe-\(UUID().uuidString).m4a")
+
+        XCTAssertThrowsError(try media.adopt(fileAt: missing, as: .voice, stepID: "cama.2"))
+        XCTAssertEqual(try Data(contentsOf: media.url(for: .voice, stepID: "cama.2")), Data("vieja".utf8))
+    }
+
     func testFileNamesStayInsideDirectory() {
         let name = MediaStore.fileName(for: .photo, stepID: "../../etc/Passwd")
         XCTAssertFalse(name.contains("/"))

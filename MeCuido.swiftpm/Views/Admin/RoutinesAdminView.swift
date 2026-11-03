@@ -77,7 +77,7 @@ struct RoutinesAdminView: View {
             } header: {
                 Text("Respaldo")
             } footer: {
-                Text("Guarda tus rutinas y su agenda en un archivo para pasarlas a otro iPad (por ejemplo, de casa a la escuela). Las fotos y voces grabadas no van en el respaldo. Todo se queda en tus dispositivos.")
+                Text("Guarda tus rutinas y su agenda en un archivo para pasarlas a otro iPad (por ejemplo, de casa a la escuela). Las fotos y voces grabadas no van en este archivo. La app no envía nada a ningún servidor.")
             }
         }
         .navigationTitle("Rutinas")

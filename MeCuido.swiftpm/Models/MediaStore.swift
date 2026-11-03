@@ -4,7 +4,8 @@ import Observation
 /// Fotos reales y voces grabadas de cada paso, guardadas como archivos en el iPad.
 ///
 /// La llave es el id del paso, así que sirven también para las rutinas incluidas
-/// (p. ej. una foto de la mochila del niño). Nada sale del dispositivo ni va en el respaldo JSON.
+/// (p. ej. una foto de la mochila del niño). La app no los envía a ningún servidor ni van en el respaldo JSON;
+/// sí entran en los respaldos del propio iPad (iCloud o computadora), para no perderlos al restaurarlo.
 @Observable
 final class MediaStore {
     enum Kind: String, CaseIterable {
@@ -71,9 +72,11 @@ final class MediaStore {
         try ensureDirectory()
         let destination = url(for: kind, stepID: stepID)
         if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
+            // Si el reemplazo falla, se conserva la grabación anterior.
+            _ = try FileManager.default.replaceItemAt(destination, withItemAt: source)
+        } else {
+            try FileManager.default.moveItem(at: source, to: destination)
         }
-        try FileManager.default.moveItem(at: source, to: destination)
         revision += 1
     }
 

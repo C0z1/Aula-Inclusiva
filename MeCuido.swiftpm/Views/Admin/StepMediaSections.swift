@@ -38,7 +38,7 @@ struct StepMediaSections: View {
         } header: {
             Text("Foto real")
         } footer: {
-            Text("Una foto del objeto real del niño (su mochila, su cama, su lavabo) le ayuda a reconocer el paso. Toma solo el objeto, sin personas. Se guarda solo en este iPad.")
+            Text("Una foto del objeto real del niño (su mochila, su cama, su lavabo) le ayuda a reconocer el paso. Toma solo el objeto, sin personas. Se guarda en este iPad y en sus respaldos; la app no la envía a ningún servidor.")
         }
         .onChange(of: pickedItem) { _, item in
             guard let item else { return }
@@ -86,9 +86,11 @@ struct StepMediaSections: View {
         } header: {
             Text("Voz grabada")
         } footer: {
-            Text("Lee el paso con calma y termina con «¡Ahora hazlo tú y presiona el botón cuando termines!». Máximo \(Int(VoiceRecorder.maxSeconds)) segundos. Una voz conocida ayuda a poner atención. Se guarda solo en este iPad.")
+            Text("Lee el paso con calma y termina con «¡Ahora hazlo tú y presiona el botón cuando termines!». Máximo \(Int(VoiceRecorder.maxSeconds)) segundos. Una voz conocida ayuda a poner atención. Se guarda en este iPad y en sus respaldos; la app no la envía a ningún servidor.")
         }
         .onChange(of: recorder.finishedCount) { _, _ in
+            // Si ya se movió, no hay nada que guardar (y no se debe avisar de un error).
+            guard FileManager.default.fileExists(atPath: recorder.recordingURL.path) else { return }
             do {
                 try media.adopt(fileAt: recorder.recordingURL, as: .voice, stepID: step.id)
             } catch {
