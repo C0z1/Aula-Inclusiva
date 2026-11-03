@@ -16,14 +16,10 @@ struct AdultGateView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Theme.spacing) {
-                    Image(systemName: "lock.shield.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(Theme.primary)
-                        .accessibilityHidden(true)
-
-                    Text("Solo para adultos")
-                        .font(.title2.weight(.semibold))
+                // Compacto para que todo el teclado, con el 0, quepa en la hoja sin desplazarse.
+                VStack(spacing: 12) {
+                    Label("Solo para adultos", systemImage: "lock.shield.fill")
+                        .font(.title3.weight(.semibold))
 
                     Text(gate.question)
                         .font(.largeTitle.bold())
@@ -54,7 +50,8 @@ struct AdultGateView: View {
                         }
                     }
                 }
-                .padding(Theme.padding)
+                .padding(.horizontal, Theme.padding)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.background)
@@ -102,6 +99,8 @@ struct AdultGateView: View {
                 keyFace(Text(key).font(.title.bold()), fill: .white, foreground: Theme.primary)
             }
             .buttonStyle(.plain)
+            // Las pruebas lo usan para no confundir la tecla con la casilla que muestra la misma cifra.
+            .accessibilityIdentifier("tecla-\(key)")
         }
     }
 
@@ -109,7 +108,7 @@ struct AdultGateView: View {
     private func keyFace(_ content: some View, fill: Color, foreground: Color) -> some View {
         content
             .foregroundStyle(foreground)
-            .frame(width: 96, height: 72)
+            .frame(width: 96, height: 64)
             .background(fill, in: RoundedRectangle(cornerRadius: Theme.buttonRadius))
             .overlay(RoundedRectangle(cornerRadius: Theme.buttonRadius)
                 .stroke(Theme.secondaryButton, lineWidth: 2))
