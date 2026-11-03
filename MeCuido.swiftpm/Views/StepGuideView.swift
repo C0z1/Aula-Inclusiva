@@ -50,6 +50,10 @@ private struct StepGuideContent: View {
     @State private var showCelebration = false
     @State private var newAccessory: Accessory?
     @State private var newStickers: [Achievement] = []
+    /// Estampas que ya tenía al abrir la guía: las de pasos se ganan antes de terminar la rutina.
+    @State private var earnedAtStart: Set<String> = []
+    /// Un doble toque o un temblor no debe marcar el paso siguiente sin haberlo hecho.
+    @State private var doneTaps = RepeatTapFilter()
     /// Última frase de ánimo, para no repetirla seguida.
     @State private var cheer: String?
     /// Frase de calma cuando el temporizador llega a cero.
@@ -130,7 +134,7 @@ private struct StepGuideContent: View {
     var body: some View {
         Group {
             if showReview {
-                RoutineReviewView(routine: routine, onConfirm: finishRoutine, onRevisit: revisit)
+                RoutineReviewView(routine: routine, onConfirm: confirmReview, onRevisit: revisit)
                     .transition(.opacity)
             } else {
                 guide
@@ -144,6 +148,7 @@ private struct StepGuideContent: View {
             // El tiempo depende del ritmo elegido en Ajustes, que solo está disponible aquí.
             guard !started else { return }
             started = true
+            earnedAtStart = progress.earnedAchievementIDs(for: routines.allRoutines)
             timer.reset(seconds: settings.seconds(for: step))
             if settings.autoNarration { speakStep() }
         }
@@ -253,7 +258,8 @@ private struct StepGuideContent: View {
     /// Al llegar a cero el tiempo no pasa nada malo: solo se le anima a seguir a su ritmo.
     private func encourageToContinue() {
         patience = Encouragement.pick(from: Encouragement.takeYourTime, avoiding: patience)
-        if settings.autoNarration, let patience { settings.speak(patience) }
+        // Si sigue la narración (p. ej. la voz de un familiar), no se interrumpe: la frase ya se ve en pantalla.
+        if settings.autoNarration, !speech.isNarrating, let patience { settings.speak(patience) }
     }
 
     private func speakStep(prefix: String = "") {
@@ -273,6 +279,7 @@ private struct StepGuideContent: View {
     }
 
     private func markDone() {
+        guard !showCelebration, doneTaps.accepts() else { return }
         progress.complete(step)
         doneCount += 1
 
@@ -294,13 +301,17 @@ private struct StepGuideContent: View {
         }
     }
 
+    /// «¡Sí, hice todo!» aparece donde estaba «¡Hecho!»: un doble toque no debe saltarse la revisión.
+    private func confirmReview() {
+        guard !showCelebration, doneTaps.accepts() else { return }
+        finishRoutine()
+    }
+
     private func finishRoutine() {
         speech.stop()
         settings.play(.routineDone)
-        let albumRoutines = routines.allRoutines
-        let before = progress.earnedAchievementIDs(for: albumRoutines)
         newAccessory = progress.finish(routine)
-        newStickers = progress.album(for: albumRoutines).filter { $0.isEarned && !before.contains($0.id) }
+        newStickers = progress.newAchievements(for: routines.allRoutines, since: earnedAtStart)
         showCelebration = true
     }
 

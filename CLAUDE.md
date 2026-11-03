@@ -65,6 +65,7 @@ MeCuido.swiftpm/
 │   ├── SettingsStore.swift     @Observable: ritmo, voz (autoNarration, slowSpeech, voiceIdentifier),
 │   │                           soundEffects, recordatorios
 │   ├── StepTimer.swift         @Observable: lógica del temporizador de un paso (sin UI)
+│   ├── RepeatTapFilter.swift   Ignora toques demasiado seguidos en «¡Hecho!» (doble toque, temblor)
 │   └── Chime.swift             Campanita de logro como WAV en memoria (probada en ChimeTests)
 ├── Services/
 │   ├── SpeechService.swift     Voz del sistema o grabación (narrate); con VoiceOver activo, anuncio.

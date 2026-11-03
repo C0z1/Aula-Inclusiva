@@ -100,6 +100,18 @@ final class MotivationTests: XCTestCase {
         XCTAssertEqual(new, ["total.1", "rutina.cama.1"])
     }
 
+    func testStickersEarnedDuringTheRoutineCountAsNew() {
+        let progress = ProgressStore(defaults: makeTestDefaults())
+        let earned = progress.earnedAchievementIDs(for: [cama])
+        // «pasos.10» se gana al completar pasos, antes de terminar la rutina.
+        for number in 0..<10 {
+            progress.complete(RoutineStep(id: "paso.\(number)", title: "", instruction: "", symbol: "", suggestedSeconds: 1))
+        }
+        progress.finish(cama)
+        let new = progress.newAchievements(for: [cama], since: earned).map(\.id)
+        XCTAssertEqual(Set(new), ["total.1", "pasos.10", "rutina.cama.1"])
+    }
+
     // MARK: - Ánimo
 
     func testEncouragementNeverRepeatsTwiceInARow() {

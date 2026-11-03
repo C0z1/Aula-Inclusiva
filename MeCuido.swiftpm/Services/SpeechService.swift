@@ -48,6 +48,11 @@ final class SpeechService {
         }
     }
 
+    /// Si la voz del sistema o una grabación sigue sonando.
+    var isNarrating: Bool {
+        synthesizer.isSpeaking || player?.isPlaying == true
+    }
+
     func stop() {
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)

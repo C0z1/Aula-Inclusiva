@@ -115,6 +115,11 @@ final class ProgressStore {
         Set(album(for: routines).filter(\.isEarned).map(\.id))
     }
 
+    /// Estampas ganadas que no estaban en `earned` (lo que ya tenía antes de empezar la rutina).
+    func newAchievements(for routines: [Routine], since earned: Set<String>) -> [Achievement] {
+        album(for: routines).filter { $0.isEarned && !earned.contains($0.id) }
+    }
+
     // MARK: - Mascota
 
     var pet: Pet {
