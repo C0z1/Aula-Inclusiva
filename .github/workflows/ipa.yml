@@ -1,0 +1,49 @@
+name: IPA para iPad
+
+# Genera un .ipa sin firmar; Sideloadly lo firma al instalarlo (docs/instalar-en-ipad.md).
+# El botón «Run workflow» solo aparece cuando este archivo está en main.
+on:
+  push:
+    branches: [ipa-ipad]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: generar .ipa sin firmar
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar para un iPad real
+        working-directory: MeCuido.swiftpm
+        run: |
+          set -o pipefail
+          xcodebuild build -scheme MeCuido -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            grep -E "error:|fatal" "$RUNNER_TEMP/build.log" | sort -u | head -40 | sed 's/^/::error::/'
+            exit 1
+          }
+
+      - name: Empaquetar y revisar
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::No se encontró el .app compilado"; exit 1; }
+          plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
+          [ "$(plist CFBundleSupportedPlatforms:0)" = iPhoneOS ]
+          lipo "$APP/$(plist CFBundleExecutable)" -verify_arch arm64
+          # Sin estos textos, iPadOS cierra la app al usar la cámara o el micrófono.
+          plist NSCameraUsageDescription
+          plist NSMicrophoneUsageDescription
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry MeCuido.ipa Payload
+          echo "::notice::$(plist CFBundleIdentifier) $(plist CFBundleShortVersionString) ($(plist CFBundleVersion)), iPadOS $(plist MinimumOSVersion)+"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeCuido-ipa
+          path: MeCuido.ipa
+          if-no-files-found: error
