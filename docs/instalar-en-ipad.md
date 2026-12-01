@@ -1,6 +1,6 @@
 # Instalar Me Cuido en un iPad real
 
-Hay dos caminos. El **A** no necesita Mac.
+Hay tres caminos. El **A** y el **C** no necesitan Mac.
 
 ## A · Swift Playgrounds en el iPad (sin Mac)
 
@@ -38,8 +38,22 @@ Hay dos caminos. El **A** no necesita Mac.
 2. En **App del desarrollador**, toca tu correo → **Confiar en «tu correo»**.
 3. Abre **Me Cuido** desde la pantalla de inicio.
 
-### Límites de la cuenta gratuita
-- La app **deja de abrir a los 7 días**: conecta el iPad y vuelve a presionar ⌘R para renovarla. El progreso del
+## C · Sideloadly en Windows (sin Mac)
+
+1. En GitHub, abre **Actions → IPA para iPad**, entra a la ejecución más reciente, descarga **MeCuido-ipa** y descomprímelo.
+   Cada push a la rama `ipa-ipad` genera uno nuevo.
+2. Instala [Sideloadly](https://sideloadly.io) y las versiones de iTunes e iCloud que pide su página (no las de Microsoft Store).
+3. Conecta el iPad por cable y toca **Confiar**. En Sideloadly, elige el iPad y `MeCuido.ipa`, escribe un Apple ID
+   secundario y presiona **Start**.
+4. En el iPad, confía en el desarrollador (paso B.5) y activa el Modo de desarrollador (paso B.3). Si esa opción no
+   aparece, búscala de nuevo después de instalar la app.
+
+Para renovarla, instálala otra vez con el mismo Apple ID y Bundle ID, **sin borrar la app** del iPad.
+
+## Después de instalar
+
+### Límites de la cuenta gratuita (B y C)
+- La app **deja de abrir a los 7 días**: conecta el iPad y vuelve a instalarla (⌘R en Xcode o **Start** en Sideloadly) para renovarla. El progreso del
   niño se conserva si no borras la app.
 - Máximo 3 apps firmadas a la vez por iPad.
 - Para que dure más o para TestFlight hace falta el Apple Developer Program (Fase 8).
